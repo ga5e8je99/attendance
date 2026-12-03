@@ -34,12 +34,15 @@ If `ATTENDANCE_ADMIN_PASSWORD` is not set, a random password is generated and pr
 ### Sample data and privacy
 The `faces/` folder has one photo of the repo owner and two `Sample_Person_*` folders that hold cartoon placeholders drawn for this repo (they are not real people and the face detector will not recognize them). `attendance.csv` is sample data. If you reuse this project, **add only people who agreed to be in it**. Face photos are personal data. Earlier commits of this repo contained photos of two other people; they were removed from the current files but still exist in git history.
 
+### Public demo mode
+Set `DEMO_MODE=1` (environment variable, or a Streamlit Cloud secret) to run as a public demo: a privacy banner is shown on every page, and adding or deleting registered people is disabled for everyone, admin included. Visitor photos (browser camera or upload) are processed in memory and are not saved to disk. Attendance is only recorded for people already enrolled.
+
 ### Deployment
 `Dockerfile.vercel` is included for Vercel Container Functions. **It has not been deployed or tested**, and there is no live demo yet. On Vercel the filesystem is temporary, so the database resets.
 
 ### What was tested / not tested
-- Tested: the admin setup logic (admin created from environment variables, no hard-coded default login works, random password path).
-- Not tested in this review: running the full Streamlit app, face recognition accuracy, the Vercel deployment, Excel export, and the server camera mode. The feature list above comes from reading the code.
+- Tested (run locally with Streamlit 1.65 and OpenCV 5.1 in a headless browser): the app starts; the dashboard, recognition and people pages render; uploading the owner's photo is recognized as `Gamal` (100% similarity, same photo as the enrolled one, so this checks the pipeline, not accuracy on new people); `DEMO_MODE` shows the banner and blocks the people page; the admin setup logic (env password works, old default login rejected).
+- Not tested: recognition accuracy on other people or lighting, browser camera on phones, Excel export, the server camera mode, the Vercel Dockerfile. Parts of the feature list above come from reading the code.
 - `test.py` is an older standalone script (uses `face_recognition` and a Tkinter window). It is not part of the app and its dependencies are not in `requirements.txt`.
 
 ---
@@ -74,10 +77,13 @@ export ATTENDANCE_ADMIN_PASSWORD='باسورد-قوي'
 ### بيانات تجريبية وخصوصية
 مجلد `faces/` فيه صورة صاحب الريبو ومجلدين `Sample_Person_*` فيهم رسومات كرتونية للتجربة (مش ناس حقيقيين، وكاشف الوجوه مش هيتعرف عليهم). ملف `attendance.csv` بيانات تجريبية. لو هتستخدم المشروع، **ضيف بس ناس موافقة**. صور الوجوه بيانات شخصية. الـ commits القديمة كان فيها صور شخصين تانيين، اتشالوا من الملفات الحالية بس لسه موجودين في تاريخ git.
 
+### وضع الديمو العام
+اضبط `DEMO_MODE=1` (متغير بيئة أو secret في Streamlit Cloud) عشان يشتغل كديمو عام: بيظهر تنبيه خصوصية في كل صفحة، وإضافة وحذف الأشخاص بتتقفل للكل حتى المشرف. صور الزوار (كاميرا المتصفح أو الرفع) بتتعالج في الذاكرة ومش بتتحفظ. الحضور بيتسجل بس للناس المسجلين من قبل.
+
 ### النشر
 فيه `Dockerfile.vercel` لـ Vercel Container Functions. **لم يتم نشره ولا تجربته**، ومفيش ديمو لايف لحد دلوقتي. على Vercel الملفات مؤقتة فقاعدة البيانات بتتصفر.
 
 ### اللي اتجرب واللي لسه
-- اتجرب: منطق إنشاء المشرف (من متغيرات البيئة، ومفيش دخول افتراضي بيشتغل، ومسار الباسورد العشوائي).
-- لم يتجرب في المراجعة دي: تشغيل تطبيق Streamlit كامل، دقة التعرف على الوجوه، النشر على Vercel، تصدير Excel، ووضع كاميرا السيرفر. قائمة المميزات مأخوذة من قراءة الكود.
+- اتجرب (تشغيل محلي بـ Streamlit 1.65 وOpenCV 5.1 في متصفح headless): التطبيق بيشتغل؛ صفحات الإحصائيات والتعرف والأشخاص بتظهر؛ رفع صورة صاحب الريبو اتعرف عليها كـ `Gamal` (نفس الصورة المسجلة، يعني بيختبر الخط الكامل مش الدقة على ناس جديدة)؛ وضع `DEMO_MODE` بيظهر التنبيه ويقفل صفحة الأشخاص؛ ومنطق إنشاء المشرف.
+- لم يتجرب: دقة التعرف على ناس تانيين أو إضاءة مختلفة، كاميرا المتصفح على الموبايل، تصدير Excel، وضع كاميرا السيرفر، و Dockerfile بتاع Vercel. جزء من قائمة المميزات مأخوذ من قراءة الكود.
 - `test.py` سكريبت قديم مستقل (بيستخدم `face_recognition` ونافذة Tkinter). مش جزء من التطبيق ومكتباته مش في `requirements.txt`.

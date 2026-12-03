@@ -14,6 +14,8 @@ import time
 from datetime import date, datetime, timedelta
 from typing import List, Tuple
 
+import os
+
 import cv2
 import pandas as pd
 import plotly.express as px
@@ -59,12 +61,12 @@ st.markdown(
 
     /* Hero Banner */
     .hero-banner {
-        background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 60%, #0EA5E9 100%);
+        background: linear-gradient(135deg, #134E4A 0%, #0D9488 60%, #0891B2 100%);
         color: #FFFFFF;
         padding: 1.4rem 1.8rem;
         border-radius: 16px;
         margin-bottom: 1.4rem;
-        box-shadow: 0 8px 24px rgba(37, 99, 235, 0.18);
+        box-shadow: 0 8px 24px rgba(13, 148, 136, 0.25);
     }
     .hero-banner h1 {
         margin: 0;
@@ -76,14 +78,14 @@ st.markdown(
         margin: 0.35rem 0 0 0;
         font-size: 0.98rem;
         opacity: 0.92;
-        color: #E0F2FE !important;
+        color: #CCFBF1 !important;
     }
 
     /* KPI Cards */
     .kpi-card {
         background: #FFFFFF;
         border: 1px solid #E2E8F0;
-        border-right: 5px solid #2563EB;
+        border-right: 5px solid #0D9488;
         border-radius: 14px;
         padding: 1.1rem 1.25rem;
         box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
@@ -131,9 +133,9 @@ st.markdown(
         border: 1px solid #FDE68A;
     }
     .badge-admin {
-        background: #DBEAFE;
-        color: #1E40AF;
-        border: 1px solid #93C5FD;
+        background: #CCFBF1;
+        color: #115E59;
+        border: 1px solid #5EEAD4;
     }
     .badge-guest {
         background: #F1F5F9;
@@ -149,10 +151,54 @@ st.markdown(
         padding: 1.2rem;
         margin-bottom: 1rem;
     }
+
+    /* Page background and cards */
+    .stApp { background: #F0FDFA; }
+    .kpi-card, .section-box {
+        transition: transform .15s ease, box-shadow .15s ease;
+        border-color: #CCE7E3;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15, 118, 110, 0.12); }
+    h1, h2, h3 { color: #134E4A; letter-spacing: -0.01em; }
+
+    /* Dark teal sidebar */
+    section[data-testid="stSidebar"] { background: linear-gradient(180deg, #0F2F2D 0%, #134E4A 100%); }
+    section[data-testid="stSidebar"] *:not(button):not(input):not(code) { color: #E6FFFA; }
+    section[data-testid="stSidebar"] hr { border-color: rgba(204, 251, 241, 0.2); }
+    section[data-testid="stSidebar"] .badge-admin { background: #CCFBF1; color: #115E59 !important; }
+    section[data-testid="stSidebar"] .badge-guest { background: #E2E8F0; color: #334155 !important; }
+    section[data-testid="stSidebar"] button {
+        border-radius: 10px; background: rgba(204, 251, 241, 0.12);
+        border: 1px solid rgba(204, 251, 241, 0.35);
+    }
+    section[data-testid="stSidebar"] button * { color: #E6FFFA !important; }
+    div[data-testid="stAlert"] { border-radius: 12px; }
+
+    /* Buttons */
+    .stButton > button[kind="primary"], .stDownloadButton > button {
+        border-radius: 10px; font-weight: 700;
+    }
+    .stButton > button, .stDownloadButton > button { border-radius: 10px; }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+
+# ---------------------------------------------------------------------------
+# Public demo mode (set DEMO_MODE=1 in the environment or Streamlit secrets)
+# ---------------------------------------------------------------------------
+DEMO_MODE = os.environ.get("DEMO_MODE", "").strip().lower() in ("1", "true", "yes")
+
+if DEMO_MODE:
+    st.markdown(
+        '<div class="section-box" style="border-right:5px solid #D97706; direction:rtl; text-align:right;">'
+        "🔒 <b>نسخة تجريبية عامة / Public demo.</b> "
+        "الصور تُعالج في الذاكرة فقط ولا تُحفظ. إضافة وحذف الأشخاص معطّلة. "
+        "Photos are processed in memory and are not stored. Adding and deleting people is disabled."
+        "</div>",
+        unsafe_allow_html=True,
+    )
 
 
 # ---------------------------------------------------------------------------
@@ -449,7 +495,7 @@ if selected_page == "📊 لوحة الإحصائيات":
                     x="التاريخ",
                     y="عدد الحاضرين",
                     text="عدد الحاضرين",
-                    color_discrete_sequence=["#2563EB"],
+                    color_discrete_sequence=["#0D9488"],
                 )
                 fig_daily.update_traces(textposition="outside")
                 fig_daily.update_layout(
@@ -475,7 +521,7 @@ if selected_page == "📊 لوحة الإحصائيات":
                                 today_stats["absent_count"],
                             ],
                             hole=0.58,
-                            marker=dict(colors=["#16A34A", "#F59E0B"]),
+                            marker=dict(colors=["#0D9488", "#F59E0B"]),
                         )
                     ]
                 )
@@ -503,7 +549,7 @@ if selected_page == "📊 لوحة الإحصائيات":
                 y="الاسم",
                 orientation="h",
                 text="إجمالي أيام الحضور",
-                color_discrete_sequence=["#0EA5E9"],
+                color_discrete_sequence=["#0891B2"],
             )
             fig_people.update_layout(
                 margin=dict(l=20, r=20, t=10, b=20),
@@ -861,7 +907,13 @@ elif selected_page == "👥 إدارة الأشخاص المسجلين":
         "إضافة أشخاص جدد عبر رفع صور أو التقاطها بالكاميرا، واستعراض أو حذف الصور المرجعية",
     )
 
-    if render_inline_admin_gate("إدارة الأشخاص المسجلين"):
+    if DEMO_MODE:
+        st.info(
+            "🔒 إضافة وحذف الأشخاص معطّلة في النسخة التجريبية العامة. "
+            "Adding and deleting people is disabled in the public demo. "
+            "Run the project locally to enroll people who agreed to it."
+        )
+    elif render_inline_admin_gate("إدارة الأشخاص المسجلين"):
         tab_add, tab_gallery = st.tabs(
             [
                 "➕ إضافة شخص جديد / إضافة صور",
