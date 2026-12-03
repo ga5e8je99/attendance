@@ -30,7 +30,7 @@ from face_engine import FaceEngine, decode_image_bytes, load_image_unicode, open
 # ---------------------------------------------------------------------------
 st.set_page_config(
     page_title="نظام الحضور الذكي بالوجه",
-    page_icon="🎯",
+    page_icon=":material/face:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -179,6 +179,28 @@ st.markdown(
         border-radius: 10px; font-weight: 700;
     }
     .stButton > button, .stDownloadButton > button { border-radius: 10px; }
+
+    /* Sidebar tidy-up */
+    section[data-testid="stSidebar"] h2 { font-size: 1.35rem; margin-bottom: 0.1rem; }
+    section[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { opacity: 0.8; }
+    section[data-testid="stSidebar"] div[role="radiogroup"] { gap: 0.15rem; }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label {
+        padding: 0.45rem 0.7rem; border-radius: 10px; width: 100%;
+        transition: background .15s ease;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:hover { background: rgba(204, 251, 241, 0.10); }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label:has(input:checked) {
+        background: rgba(204, 251, 241, 0.20); font-weight: 700;
+    }
+    section[data-testid="stSidebar"] div[role="radiogroup"] label > div:first-child { display: none; }
+    .side-summary { display: flex; flex-direction: column; gap: 0.45rem; }
+    .side-summary div {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 0.5rem 0.75rem; border-radius: 10px;
+        background: rgba(204, 251, 241, 0.10); font-size: 0.92rem;
+    }
+    .side-summary b { font-weight: 800; direction: ltr; }
+    section[data-testid="stSidebar"] details { border-radius: 10px; border-color: rgba(204, 251, 241, 0.3); }
     </style>
     """,
     unsafe_allow_html=True,
@@ -193,7 +215,7 @@ DEMO_MODE = os.environ.get("DEMO_MODE", "").strip().lower() in ("1", "true", "ye
 if DEMO_MODE:
     st.markdown(
         '<div class="section-box" style="border-right:5px solid #D97706; direction:rtl; text-align:right;">'
-        "🔒 <b>نسخة تجريبية عامة / Public demo.</b> "
+        "<b>نسخة تجريبية عامة / Public demo.</b> "
         "الصور تُعالج في الذاكرة فقط ولا تُحفظ. إضافة وحذف الأشخاص معطّلة. "
         "Photos are processed in memory and are not stored. Adding and deleting people is disabled."
         "</div>",
@@ -229,12 +251,12 @@ if "session_marked_log" not in st.session_state:
 
 
 SOURCE_LABELS = {
-    "browser_cam": "🌐 كاميرا المتصفح",
-    "server_cam": "🎥 كاميرا السيرفر",
-    "image_upload": "🖼️ رفع صورة",
-    "manual": "✍️ تسجيل يدوي",
-    "csv_import": "📄 مستورد من CSV",
-    "camera": "📷 الكاميرا",
+    "browser_cam": "كاميرا المتصفح",
+    "server_cam": "كاميرا السيرفر",
+    "image_upload": "رفع صورة",
+    "manual": "تسجيل يدوي",
+    "csv_import": "مستورد من CSV",
+    "camera": "الكاميرا",
 }
 
 
@@ -258,9 +280,9 @@ def render_inline_admin_gate(feature_label: str) -> bool:
     if st.session_state.is_admin:
         return True
 
-    st.warning(f"🔒 قسم **{feature_label}** متاح للمشرفين فقط. قم بتسجيل الدخول للمتابعة.")
+    st.warning(f"قسم **{feature_label}** متاح للمشرفين فقط. قم بتسجيل الدخول للمتابعة.")
     with st.container(border=True):
-        st.subheader("🔑 تسجيل دخول المشرف")
+        st.subheader("تسجيل دخول المشرف")
         col1, col2 = st.columns(2)
         with col1:
             u_in = st.text_input("اسم المستخدم", key=f"inline_user_{feature_label}")
@@ -296,9 +318,9 @@ def process_and_display_image(
         st.image(annotated_rgb, caption="نتيجة الفحص والتعرف", width="stretch")
 
     with col_info:
-        st.markdown("#### 📌 نتائج التحليل")
+        st.markdown("#### نتائج التحليل")
         if not detections:
-            st.warning("⚠️ لم يتم اكتشاف أي وجه في الصورة. تأكد من وضوح الإضاءة ومواجهة الكاميرا.")
+            st.warning("لم يتم اكتشاف أي وجه في الصورة. تأكد من وضوح الإضاءة ومواجهة الكاميرا.")
             return
 
         st.info(f"تم اكتشاف **{len(detections)}** وجه في الصورة.")
@@ -315,11 +337,11 @@ def process_and_display_image(
                         source=source_tag,
                     )
                     if newly_marked:
-                        st.success(f"✅ **{name}** ({conf:.1f}%) — {msg}")
+                        st.success(f"**{name}** ({conf:.1f}%) — {msg}")
                     else:
-                        st.info(f"☑️ **{name}** ({conf:.1f}%) — {msg}")
+                        st.info(f"**{name}** ({conf:.1f}%) — {msg}")
                 else:
-                    st.success(f"👤 تم التعرف على: **{name}** (نسبة التطابق: {conf:.1f}%)")
+                    st.success(f"تم التعرف على: **{name}** (نسبة التطابق: {conf:.1f}%)")
 
 
 # ---------------------------------------------------------------------------
@@ -330,46 +352,51 @@ registered_names = [p["name"] for p in registered_people]
 today_stats = database.get_today_stats(registered_names)
 
 with st.sidebar:
-    st.markdown("## 🎯 نظام الحضور الذكي")
+    st.markdown("## نظام الحضور الذكي")
     st.caption("تطبيق ويب للتعرف على الوجوه وإدارة الحضور")
 
     if st.session_state.is_admin:
         st.markdown(
-            f'<span class="badge badge-admin">🔓 مشرف: {st.session_state.admin_username}</span>',
+            f'<span class="badge badge-admin">مشرف: {st.session_state.admin_username}</span>',
             unsafe_allow_html=True,
         )
     else:
         st.markdown(
-            '<span class="badge badge-guest">👤 وضع العرض / التسجيل</span>',
+            '<span class="badge badge-guest">وضع العرض / التسجيل</span>',
             unsafe_allow_html=True,
         )
 
     st.divider()
 
     PAGES = [
-        "📊 لوحة الإحصائيات",
-        "📷 التعرف وتسجيل الحضور",
-        "📋 سجل الحضور والانصراف",
-        "👥 إدارة الأشخاص المسجلين",
-        "🔐 إعدادات المشرف والنظام",
+        "لوحة الإحصائيات",
+        "التعرف وتسجيل الحضور",
+        "سجل الحضور والانصراف",
+        "إدارة الأشخاص المسجلين",
+        "إعدادات المشرف والنظام",
     ]
     selected_page = st.radio("القائمة الرئيسية", PAGES, index=0)
 
     # Stop server OpenCV stream automatically if user navigates away
-    if selected_page != "📷 التعرف وتسجيل الحضور" and st.session_state.server_cam_running:
+    if selected_page != "التعرف وتسجيل الحضور" and st.session_state.server_cam_running:
         st.session_state.server_cam_running = False
 
     st.divider()
-    st.markdown("##### 📌 ملخص اليوم")
-    st.write(f"📅 **التاريخ:** `{today_stats['today']}`")
-    st.write(f"👥 **المسجلون:** `{today_stats['total_registered']}`")
-    st.write(
-        f"✅ **حضور اليوم:** `{today_stats['present_count']}` ({today_stats['attendance_rate']}%)"
+    st.markdown("##### ملخص اليوم")
+    st.markdown(
+        f'''
+        <div class="side-summary">
+          <div><span>التاريخ</span><b>{today_stats['today']}</b></div>
+          <div><span>المسجلون</span><b>{today_stats['total_registered']}</b></div>
+          <div><span>حضور اليوم</span><b>{today_stats['present_count']} ({today_stats['attendance_rate']}%)</b></div>
+        </div>
+        ''',
+        unsafe_allow_html=True,
     )
 
     st.divider()
     if not st.session_state.is_admin:
-        with st.expander("🔑 دخول المشرف (Admin)"):
+        with st.expander("دخول المشرف (Admin)"):
             sb_user = st.text_input("اسم المستخدم", key="sb_admin_user")
             sb_pass = st.text_input("كلمة المرور", type="password", key="sb_admin_pass")
             if st.button("تسجيل الدخول", width="stretch", type="primary", key="sb_login_btn"):
@@ -380,7 +407,7 @@ with st.sidebar:
                 else:
                     st.error("بيانات الدخول غير صحيحة.")
     else:
-        if st.button("🚪 تسجيل الخروج", width="stretch"):
+        if st.button("تسجيل الخروج", width="stretch"):
             st.session_state.is_admin = False
             st.session_state.admin_username = ""
             st.rerun()
@@ -389,9 +416,9 @@ with st.sidebar:
 # ===========================================================================
 # PAGE 1: DASHBOARD (لوحة الإحصائيات)
 # ===========================================================================
-if selected_page == "📊 لوحة الإحصائيات":
+if selected_page == "لوحة الإحصائيات":
     render_hero(
-        "📊 لوحة الإحصائيات والمتابعة اليومية",
+        "لوحة الإحصائيات والمتابعة اليومية",
         "نظرة شاملة على حضور اليوم، معدلات الالتزام، وتوزيع السجلات في النظام",
     )
 
@@ -400,7 +427,7 @@ if selected_page == "📊 لوحة الإحصائيات":
         st.markdown(
             f"""
             <div class="kpi-card">
-                <div class="kpi-title">👥 إجمالي الأشخاص المسجلين</div>
+                <div class="kpi-title">إجمالي الأشخاص المسجلين</div>
                 <div class="kpi-value">{today_stats['total_registered']}</div>
                 <div class="kpi-sub">بإجمالي {len(engine.known_names)} صورة مرجعية</div>
             </div>
@@ -411,7 +438,7 @@ if selected_page == "📊 لوحة الإحصائيات":
         st.markdown(
             f"""
             <div class="kpi-card green">
-                <div class="kpi-title">✅ الحاضرون اليوم</div>
+                <div class="kpi-title">الحاضرون اليوم</div>
                 <div class="kpi-value">{today_stats['present_count']}</div>
                 <div class="kpi-sub">بتاريخ {today_stats['today']}</div>
             </div>
@@ -422,7 +449,7 @@ if selected_page == "📊 لوحة الإحصائيات":
         st.markdown(
             f"""
             <div class="kpi-card amber">
-                <div class="kpi-title">⏳ الغائبون اليوم</div>
+                <div class="kpi-title">الغائبون اليوم</div>
                 <div class="kpi-value">{today_stats['absent_count']}</div>
                 <div class="kpi-sub">لم يسجلوا حضورهم بعد</div>
             </div>
@@ -433,7 +460,7 @@ if selected_page == "📊 لوحة الإحصائيات":
         st.markdown(
             f"""
             <div class="kpi-card purple">
-                <div class="kpi-title">📈 نسبة الحضور اليوم</div>
+                <div class="kpi-title">نسبة الحضور اليوم</div>
                 <div class="kpi-value">{today_stats['attendance_rate']}%</div>
                 <div class="kpi-sub">من إجمالي المسجلين بالنظام</div>
             </div>
@@ -444,7 +471,7 @@ if selected_page == "📊 لوحة الإحصائيات":
     col_present, col_absent = st.columns([3, 2])
     with col_present:
         with st.container(border=True):
-            st.subheader("✅ قائمة الحاضرين اليوم")
+            st.subheader("قائمة الحاضرين اليوم")
             if today_stats["present_records"]:
                 present_df = pd.DataFrame(today_stats["present_records"])
                 present_df["المصدر"] = present_df["source"].map(
@@ -459,19 +486,19 @@ if selected_page == "📊 لوحة الإحصائيات":
                 st.dataframe(display_today, width="stretch", hide_index=True)
             else:
                 st.info(
-                    "لم يتم تسجيل أي حضور اليوم حتى الآن. انتقل إلى صفحة **📷 التعرف وتسجيل الحضور** للبدء."
+                    "لم يتم تسجيل أي حضور اليوم حتى الآن. انتقل إلى صفحة **التعرف وتسجيل الحضور** للبدء."
                 )
 
     with col_absent:
         with st.container(border=True):
-            st.subheader("⏳ لم يسجلوا الحضور اليوم")
+            st.subheader("لم يسجلوا الحضور اليوم")
             if not registered_names:
                 st.warning("لا يوجد أشخاص مسجلون حالياً.")
             elif not today_stats["absent_names"]:
-                st.success("🎉 جميع الأشخاص المسجلين حاضرون اليوم!")
+                st.success("جميع الأشخاص المسجلين حاضرون اليوم!")
             else:
                 badges_html = "".join(
-                    f'<span class="badge badge-absent">👤 {nm}</span>'
+                    f'<span class="badge badge-absent">{nm}</span>'
                     for nm in today_stats["absent_names"]
                 )
                 st.markdown(badges_html, unsafe_allow_html=True)
@@ -482,7 +509,7 @@ if selected_page == "📊 لوحة الإحصائيات":
 
     with ch1:
         with st.container(border=True):
-            st.subheader("📅 تطور الحضور اليومي")
+            st.subheader("تطور الحضور اليومي")
             if not all_df.empty:
                 daily_counts = (
                     all_df.groupby("Date", as_index=False)["Name"]
@@ -510,7 +537,7 @@ if selected_page == "📊 لوحة الإحصائيات":
 
     with ch2:
         with st.container(border=True):
-            st.subheader("🍩 توزيع الحضور اليوم")
+            st.subheader("توزيع الحضور اليوم")
             if today_stats["total_registered"] > 0:
                 fig_pie = go.Figure(
                     data=[
@@ -536,7 +563,7 @@ if selected_page == "📊 لوحة الإحصائيات":
 
     if not all_df.empty:
         with st.container(border=True):
-            st.subheader("🏆 إجمالي أيام الحضور لكل شخص")
+            st.subheader("إجمالي أيام الحضور لكل شخص")
             person_counts = (
                 all_df.groupby("Name", as_index=False)["Date"]
                 .nunique()
@@ -561,9 +588,9 @@ if selected_page == "📊 لوحة الإحصائيات":
 # ===========================================================================
 # PAGE 2: RECOGNITION & ATTENDANCE (التعرف وتسجيل الحضور)
 # ===========================================================================
-elif selected_page == "📷 التعرف وتسجيل الحضور":
+elif selected_page == "التعرف وتسجيل الحضور":
     render_hero(
-        "📷 التعرف على الوجوه وتسجيل الحضور",
+        "التعرف على الوجوه وتسجيل الحضور",
         "اختر الطريقة الأنسب لك: كاميرا المتصفح لأي جهاز أو موبايل، البث الحي لكاميرا السيرفر، أو رفع صور",
     )
 
@@ -573,9 +600,9 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
             mode = st.radio(
                 "مصدر الالتقاط:",
                 [
-                    "🌐 كاميرا المتصفح (أي جهاز / موبايل)",
-                    "🎥 البث المباشر لكاميرا السيرفر (OpenCV)",
-                    "🖼️ رفع صورة أو مجموعة صور",
+                    "كاميرا المتصفح (أي جهاز / موبايل)",
+                    "البث المباشر لكاميرا السيرفر (OpenCV)",
+                    "رفع صورة أو مجموعة صور",
                 ],
                 horizontal=False,
             )
@@ -596,13 +623,13 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
             )
 
     # Stop server stream if user switched sub-mode
-    if mode != "🎥 البث المباشر لكاميرا السيرفر (OpenCV)" and st.session_state.server_cam_running:
+    if mode != "البث المباشر لكاميرا السيرفر (OpenCV)" and st.session_state.server_cam_running:
         st.session_state.server_cam_running = False
 
     # --- MODE 1: BROWSER CAMERA ---
-    if mode == "🌐 كاميرا المتصفح (أي جهاز / موبايل)":
+    if mode == "كاميرا المتصفح (أي جهاز / موبايل)":
         with st.container(border=True):
-            st.subheader("🌐 الالتقاط عبر كاميرا المتصفح")
+            st.subheader("الالتقاط عبر كاميرا المتصفح")
             st.caption(
                 "اسمح للمتصفح باستخدام الكاميرا ثم اضغط على زر الالتقاط ليتم التعرف وتسجيل الحضور فوراً."
             )
@@ -620,9 +647,9 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
                     st.error("تعذر قراءة الصورة الملتقطة.")
 
     # --- MODE 2: LIVE SERVER CAMERA (OpenCV) ---
-    elif mode == "🎥 البث المباشر لكاميرا السيرفر (OpenCV)":
+    elif mode == "البث المباشر لكاميرا السيرفر (OpenCV)":
         with st.container(border=True):
-            st.subheader("🎥 البث المباشر من الكاميرا المتصلة بالسيرفر")
+            st.subheader("البث المباشر من الكاميرا المتصلة بالسيرفر")
             st.caption(
                 "يفتح الكاميرا المتصلة مباشرة بالجهاز المشغّل للسيرفر ويعالج الفيديو لحظياً لتسجيل الحضور تلقائياً."
             )
@@ -633,11 +660,11 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
             with sc2:
                 st.write("")
                 if not st.session_state.server_cam_running:
-                    if st.button("▶️ بدء البث المباشر", type="primary", width="stretch"):
+                    if st.button("▶بدء البث المباشر", type="primary", width="stretch"):
                         st.session_state.server_cam_running = True
                         st.rerun()
                 else:
-                    if st.button("⏹️ إيقاف البث", type="secondary", width="stretch"):
+                    if st.button("إيقاف البث", type="secondary", width="stretch"):
                         st.session_state.server_cam_running = False
                         st.rerun()
 
@@ -651,7 +678,7 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
                 if not cap.isOpened():
                     st.session_state.server_cam_running = False
                     st.error(
-                        f"❌ تعذر فتح كاميرا السيرفر رقم ({cam_index}). تأكد من توصيل كاميرا بالجهاز أو استخدم **كاميرا المتصفح** أو **رفع صورة**."
+                        f"تعذر فتح كاميرا السيرفر رقم ({cam_index}). تأكد من توصيل كاميرا بالجهاز أو استخدم **كاميرا المتصفح** أو **رفع صورة**."
                     )
                 else:
                     cap.set(cv2.CAP_PROP_FRAME_WIDTH, 960)
@@ -662,7 +689,7 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
                         while st.session_state.server_cam_running:
                             ret, frame = cap.read()
                             if not ret or frame is None:
-                                st.warning("⚠️ تعذر قراءة الإطار من الكاميرا. تم إيقاف البث.")
+                                st.warning("تعذر قراءة الإطار من الكاميرا. تم إيقاف البث.")
                                 st.session_state.server_cam_running = False
                                 break
 
@@ -683,7 +710,7 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
                                     seen_today_cache.add(nm)
                                     st.session_state.session_marked_log.insert(
                                         0,
-                                        f"{'✅' if newly_marked else '☑️'} {msg}",
+                                        f"{'' if newly_marked else ''} {msg}",
                                     )
                                     st.session_state.session_marked_log = (
                                         st.session_state.session_marked_log[:12]
@@ -695,10 +722,10 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
 
                             frame_rgb = cv2.cvtColor(annotated_bgr, cv2.COLOR_BGR2RGB)
                             frame_slot.image(frame_rgb, channels="RGB", width="stretch")
-                            fps_slot.caption(f"⚡ سرعة المعالجة: {fps:.1f} إطار/ثانية")
+                            fps_slot.caption(f"سرعة المعالجة: {fps:.1f} إطار/ثانية")
 
                             with status_slot.container():
-                                st.markdown("#### 🔔 التحديثات اللحظية")
+                                st.markdown("#### التحديثات اللحظية")
                                 if st.session_state.session_marked_log:
                                     for entry in st.session_state.session_marked_log:
                                         st.write(entry)
@@ -709,12 +736,12 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
                     finally:
                         cap.release()
             else:
-                frame_slot.info("اضغط على **▶️ بدء البث المباشر** لتشغيل كاميرا السيرفر.")
+                frame_slot.info("اضغط على **▶بدء البث المباشر** لتشغيل كاميرا السيرفر.")
 
     # --- MODE 3: UPLOAD IMAGE(S) ---
     else:
         with st.container(border=True):
-            st.subheader("🖼️ رفع صورة أو مجموعة صور للتعرف وتسجيل الحضور")
+            st.subheader("رفع صورة أو مجموعة صور للتعرف وتسجيل الحضور")
             uploaded_files = st.file_uploader(
                 "اختر صورة أو أكثر (JPG, PNG, WEBP)",
                 type=["jpg", "jpeg", "png", "webp"],
@@ -723,7 +750,7 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
             if uploaded_files:
                 for idx, up_file in enumerate(uploaded_files, start=1):
                     if len(uploaded_files) > 1:
-                        st.markdown(f"---\n##### 📄 الصورة ({idx}): `{up_file.name}`")
+                        st.markdown(f"---\n##### الصورة ({idx}): `{up_file.name}`")
                     bgr_img = decode_image_bytes(up_file.getvalue())
                     if bgr_img is not None:
                         process_and_display_image(
@@ -739,19 +766,19 @@ elif selected_page == "📷 التعرف وتسجيل الحضور":
 # ===========================================================================
 # PAGE 3: ATTENDANCE LOG (سجل الحضور والانصراف)
 # ===========================================================================
-elif selected_page == "📋 سجل الحضور والانصراف":
+elif selected_page == "سجل الحضور والانصراف":
     render_hero(
-        "📋 سجل الحضور والانصراف",
+        "سجل الحضور والانصراف",
         "استعراض كافة السجلات، الفلترة بالتاريخ أو الاسم، وتحميل التقارير بصيغة CSV أو Excel",
     )
 
     with st.container(border=True):
         f1, f2, f3 = st.columns([2, 1, 2])
         with f1:
-            search_q = st.text_input("🔍 البحث بالاسم", placeholder="اكتب اسم الشخص للبحث...")
+            search_q = st.text_input("البحث بالاسم", placeholder="اكتب اسم الشخص للبحث...")
         with f2:
             date_filter_mode = st.selectbox(
-                "📅 نطاق التاريخ",
+                "نطاق التاريخ",
                 ["كل التواريخ", "اليوم فقط", "فترة مخصصة"],
             )
         start_d_str = None
@@ -782,7 +809,7 @@ elif selected_page == "📋 سجل الحضور والانصراف":
     with st.container(border=True):
         top_bar_1, top_bar_2, top_bar_3 = st.columns([2, 1, 1])
         with top_bar_1:
-            st.markdown(f"#### 📄 عدد السجلات المطابقة: `{len(df_logs)}`")
+            st.markdown(f"#### عدد السجلات المطابقة: `{len(df_logs)}`")
 
         if not df_logs.empty:
             export_df = df_logs[["Name", "Date", "Time", "Confidence", "Source"]].copy()
@@ -795,7 +822,7 @@ elif selected_page == "📋 سجل الحضور والانصراف":
 
             with top_bar_2:
                 st.download_button(
-                    "⬇️ تحميل CSV",
+                    "تحميل CSV",
                     data=csv_bytes,
                     file_name=f"attendance_{date.today().isoformat()}.csv",
                     mime="text/csv",
@@ -803,7 +830,7 @@ elif selected_page == "📋 سجل الحضور والانصراف":
                 )
             with top_bar_3:
                 st.download_button(
-                    "📊 تحميل Excel",
+                    "تحميل Excel",
                     data=excel_bytes,
                     file_name=f"attendance_{date.today().isoformat()}.xlsx",
                     mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
@@ -830,12 +857,12 @@ elif selected_page == "📋 سجل الحضور والانصراف":
             st.info("لا توجد سجلات مطابقة لمعايير البحث الحالية.")
 
     # Admin Record Management Tools
-    st.markdown("### 🛠️ أدوات إدارة السجلات (للمشرف)")
+    st.markdown("### أدوات إدارة السجلات (للمشرف)")
     if st.session_state.is_admin:
         adm_col1, adm_col2 = st.columns(2)
         with adm_col1:
             with st.container(border=True):
-                st.subheader("➕ تسجيل حضور يدوي")
+                st.subheader("تسجيل حضور يدوي")
                 options_names = ["— كتابة اسم يدوياً —"] + registered_names
                 chosen_opt = st.selectbox("اختر الشخص", options_names)
                 manual_name = (
@@ -872,7 +899,7 @@ elif selected_page == "📋 سجل الحضور والانصراف":
 
         with adm_col2:
             with st.container(border=True):
-                st.subheader("🗑️ حذف سجل حضور")
+                st.subheader("حذف سجل حضور")
                 if not df_logs.empty:
                     record_choices = {
                         f"#{row['id']} — {row['Name']} ({row['Date']} {row['Time']})": int(
@@ -895,35 +922,35 @@ elif selected_page == "📋 سجل الحضور والانصراف":
                 else:
                     st.caption("لا توجد سجلات معروضة لحذفها.")
     else:
-        st.caption("🔒 سجل الدخول كمشرف من القائمة الجانبية لإضافة حضور يدوي أو حذف السجلات.")
+        st.caption("سجل الدخول كمشرف من القائمة الجانبية لإضافة حضور يدوي أو حذف السجلات.")
 
 
 # ===========================================================================
 # PAGE 4: MANAGE PEOPLE (إدارة الأشخاص المسجلين)
 # ===========================================================================
-elif selected_page == "👥 إدارة الأشخاص المسجلين":
+elif selected_page == "إدارة الأشخاص المسجلين":
     render_hero(
-        "👥 إدارة الأشخاص المسجلين وبصمات الوجوه",
+        "إدارة الأشخاص المسجلين وبصمات الوجوه",
         "إضافة أشخاص جدد عبر رفع صور أو التقاطها بالكاميرا، واستعراض أو حذف الصور المرجعية",
     )
 
     if DEMO_MODE:
         st.info(
-            "🔒 إضافة وحذف الأشخاص معطّلة في النسخة التجريبية العامة. "
+            "إضافة وحذف الأشخاص معطّلة في النسخة التجريبية العامة. "
             "Adding and deleting people is disabled in the public demo. "
             "Run the project locally to enroll people who agreed to it."
         )
     elif render_inline_admin_gate("إدارة الأشخاص المسجلين"):
         tab_add, tab_gallery = st.tabs(
             [
-                "➕ إضافة شخص جديد / إضافة صور",
-                f"🗂️ الأشخاص المسجلون حالياً ({len(registered_people)})",
+                "إضافة شخص جديد / إضافة صور",
+                f"الأشخاص المسجلون حالياً ({len(registered_people)})",
             ]
         )
 
         with tab_add:
             with st.container(border=True):
-                st.subheader("➕ تسجيل شخص جديد أو تعزيز صور شخص حالي")
+                st.subheader("تسجيل شخص جديد أو تعزيز صور شخص حالي")
                 mode_target = st.radio(
                     "نوع الإضافة:",
                     ["إضافة شخص جديد", "إضافة صور إضافية لشخص مسجل"],
@@ -939,12 +966,12 @@ elif selected_page == "👥 إدارة الأشخاص المسجلين":
 
                 capture_method = st.radio(
                     "طريقة إدخال الصور:",
-                    ["📁 رفع صور من الجهاز", "📸 التقاط صورة من الكاميرا"],
+                    ["رفع صور من الجهاز", "التقاط صورة من الكاميرا"],
                     horizontal=True,
                 )
 
                 payload_images: List[Tuple[str, bytes]] = []
-                if capture_method == "📁 رفع صور من الجهاز":
+                if capture_method == "رفع صور من الجهاز":
                     person_files = st.file_uploader(
                         "ارفع صورة واضحة أو عدة صور للوجه من زوايا مختلفة لزيادة الدقة",
                         type=["jpg", "jpeg", "png", "webp"],
@@ -960,7 +987,7 @@ elif selected_page == "👥 إدارة الأشخاص المسجلين":
                     if reg_cam is not None:
                         payload_images = [("camera_capture.jpg", reg_cam.getvalue())]
 
-                if st.button("💾 فحص الوجه وحفظ البيانات", type="primary"):
+                if st.button("فحص الوجه وحفظ البيانات", type="primary"):
                     if not target_person_name or not target_person_name.strip():
                         st.error("يرجى إدخال اسم الشخص أولاً.")
                     elif not payload_images:
@@ -971,7 +998,7 @@ elif selected_page == "👥 إدارة الأشخاص المسجلين":
                                 target_person_name, payload_images
                             )
                         for m in msgs:
-                            if m.startswith("✅"):
+                            if m.startswith(""):
                                 st.success(m)
                             else:
                                 st.warning(m)
@@ -983,9 +1010,9 @@ elif selected_page == "👥 إدارة الأشخاص المسجلين":
         with tab_gallery:
             top_g1, top_g2 = st.columns([3, 1])
             with top_g1:
-                st.markdown("#### 🗂️ قائمة الأشخاص والصور المرجعية")
+                st.markdown("#### قائمة الأشخاص والصور المرجعية")
             with top_g2:
-                if st.button("🔄 تحديث البصمات", width="stretch"):
+                if st.button("تحديث البصمات", width="stretch"):
                     p_cnt, e_cnt = engine.load_known_faces(force_reload=True)
                     st.success(f"تم التحديث ({p_cnt} أشخاص، {e_cnt} بصمة وجه).")
                     time.sleep(0.5)
@@ -997,7 +1024,7 @@ elif selected_page == "👥 إدارة الأشخاص المسجلين":
                 for person in registered_people:
                     p_name = person["name"]
                     with st.expander(
-                        f"👤 {p_name} — ({person['photo_count']} صور | {person['encoded_count']} بصمة نشطة)",
+                        f"{p_name} — ({person['photo_count']} صور | {person['encoded_count']} بصمة نشطة)",
                         expanded=False,
                     ):
                         photos = person["photos"]
@@ -1010,7 +1037,7 @@ elif selected_page == "👥 إدارة الأشخاص المسجلين":
                                         rgb_thumb = cv2.cvtColor(bgr_thumb, cv2.COLOR_BGR2RGB)
                                         st.image(rgb_thumb, caption=ph_path.name, width="stretch")
                                     if st.button(
-                                        "🗑️ حذف الصورة",
+                                        "حذف الصورة",
                                         key=f"del_photo_{p_name}_{ph_path.name}",
                                         width="stretch",
                                     ):
@@ -1026,7 +1053,7 @@ elif selected_page == "👥 إدارة الأشخاص المسجلين":
                             )
                         with del_col2:
                             if st.button(
-                                f"🚨 حذف {p_name} بالكامل",
+                                f"حذف {p_name} بالكامل",
                                 key=f"btn_del_person_{p_name}",
                                 width="stretch",
                             ):
@@ -1042,9 +1069,9 @@ elif selected_page == "👥 إدارة الأشخاص المسجلين":
 # ===========================================================================
 # PAGE 5: ADMIN & SYSTEM SETTINGS (إعدادات المشرف والنظام)
 # ===========================================================================
-elif selected_page == "🔐 إعدادات المشرف والنظام":
+elif selected_page == "إعدادات المشرف والنظام":
     render_hero(
-        "🔐 إعدادات المشرف والنظام",
+        "إعدادات المشرف والنظام",
         "إدارة حساب المشرف، تغيير كلمة المرور، ومزامنة البيانات والنماذج",
     )
 
@@ -1053,7 +1080,7 @@ elif selected_page == "🔐 إعدادات المشرف والنظام":
 
         with col_sec:
             with st.container(border=True):
-                st.subheader("🔑 تحديث بيانات دخول المشرف")
+                st.subheader("تحديث بيانات دخول المشرف")
                 st.caption(f"المستخدم الحالي: **{st.session_state.admin_username}**")
                 curr_pwd = st.text_input("كلمة المرور الحالية", type="password")
                 new_usr = st.text_input(
@@ -1080,22 +1107,22 @@ elif selected_page == "🔐 إعدادات المشرف والنظام":
 
         with col_sys:
             with st.container(border=True):
-                st.subheader("⚙️ حالة النظام والمزامنة")
-                st.write(f"🗄️ **قاعدة البيانات:** `{database.DB_PATH.name}`")
-                st.write(f"📄 **ملف CSV المتزامن:** `{database.CSV_PATH.name}`")
-                st.write(f"🧠 **محرك الذكاء الاصطناعي:** `OpenCV YuNet + SFace ONNX`")
+                st.subheader("حالة النظام والمزامنة")
+                st.write(f"**قاعدة البيانات:** `{database.DB_PATH.name}`")
+                st.write(f"**ملف CSV المتزامن:** `{database.CSV_PATH.name}`")
+                st.write(f"**محرك الذكاء الاصطناعي:** `OpenCV YuNet + SFace ONNX`")
                 st.write(
-                    f"👥 **الأشخاص والبصمات:** `{len(registered_people)}` أشخاص / `{len(engine.known_names)}` بصمة وجه"
+                    f"**الأشخاص والبصمات:** `{len(registered_people)}` أشخاص / `{len(engine.known_names)}` بصمة وجه"
                 )
 
                 st.divider()
                 s1, s2 = st.columns(2)
                 with s1:
-                    if st.button("🔄 مزامنة مع attendance.csv", width="stretch"):
+                    if st.button("مزامنة مع attendance.csv", width="stretch"):
                         imp = database.import_from_csv()
                         database.sync_to_csv()
                         st.success(f"تمت المزامنة بنجاح (سجلات جديدة مستوردة: {imp}).")
                 with s2:
-                    if st.button("⚡ إعادة بناء ذاكرة الوجوه", width="stretch"):
+                    if st.button("إعادة بناء ذاكرة الوجوه", width="stretch"):
                         p_c, e_c = engine.load_known_faces(force_reload=True)
                         st.success(f"تم تحديث {e_c} بصمة لـ {p_c} أشخاص.")

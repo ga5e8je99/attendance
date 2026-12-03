@@ -500,13 +500,13 @@ class FaceEngine:
         for orig_name, raw_bytes in images_payload:
             bgr = decode_image_bytes(raw_bytes)
             if bgr is None:
-                messages.append(f"⚠️ تعذر قراءة الصورة: {orig_name}")
+                messages.append(f"تعذر قراءة الصورة: {orig_name}")
                 continue
 
             emb = self.extract_primary_embedding(bgr)
             if emb is None:
                 messages.append(
-                    f"⚠️ لم يتم العثور على وجه واضح في الصورة ({orig_name}) — لم يتم حفظها."
+                    f"لم يتم العثور على وجه واضح في الصورة ({orig_name}) — لم يتم حفظها."
                 )
                 continue
 
@@ -516,9 +516,9 @@ class FaceEngine:
             if ok:
                 target_file.write_bytes(buf.tobytes())
                 saved_count += 1
-                messages.append(f"✅ تم قبول وحفظ الصورة ({orig_name}) بنجاح.")
+                messages.append(f"تم قبول وحفظ الصورة ({orig_name}) بنجاح.")
             else:
-                messages.append(f"⚠️ فشل حفظ الصورة: {orig_name}")
+                messages.append(f"فشل حفظ الصورة: {orig_name}")
 
         # Remove directory if newly created and 0 valid images were saved
         if saved_count == 0 and person_dir.exists() and not any(person_dir.iterdir()):
