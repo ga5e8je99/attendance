@@ -32,7 +32,7 @@ export ATTENDANCE_ADMIN_PASSWORD='choose-a-strong-one'
 If `ATTENDANCE_ADMIN_PASSWORD` is not set, a random password is generated and printed **once** in the console. You can change it later in the app. This only applies when the database has no admin yet: an existing `attendance.db` keeps its current admin.
 
 ### Sample data and privacy
-The `faces/` folder and `attendance.csv` contain sample photos and records from the original test setup. If you reuse this project, **remove them and add only people who agreed to be in it**. Face photos are personal data.
+The `faces/` folder has one photo of the repo owner and two `Sample_Person_*` folders that hold cartoon placeholders drawn for this repo (they are not real people and the face detector will not recognize them). `attendance.csv` is sample data. If you reuse this project, **add only people who agreed to be in it**. Face photos are personal data. Earlier commits of this repo contained photos of two other people; they were removed from the current files but still exist in git history.
 
 ### Deployment
 `Dockerfile.vercel` is included for Vercel Container Functions. **It has not been deployed or tested**, and there is no live demo yet. On Vercel the filesystem is temporary, so the database resets.
@@ -72,7 +72,7 @@ export ATTENDANCE_ADMIN_PASSWORD='باسورد-قوي'
 لو `ATTENDANCE_ADMIN_PASSWORD` مش متحدد، بيتولد باسورد عشوائي ويتطبع **مرة واحدة** في الكونسول. تقدر تغيره بعد كده من التطبيق. ده بيحصل بس لو قاعدة البيانات مفيهاش مشرف. لو `attendance.db` موجودة، المشرف الحالي بيفضل زي ما هو.
 
 ### بيانات تجريبية وخصوصية
-مجلد `faces/` وملف `attendance.csv` فيهم صور وسجلات تجريبية من أول اختبار. لو هتستخدم المشروع، **امسحهم وضيف بس ناس موافقة**. صور الوجوه بيانات شخصية.
+مجلد `faces/` فيه صورة صاحب الريبو ومجلدين `Sample_Person_*` فيهم رسومات كرتونية للتجربة (مش ناس حقيقيين، وكاشف الوجوه مش هيتعرف عليهم). ملف `attendance.csv` بيانات تجريبية. لو هتستخدم المشروع، **ضيف بس ناس موافقة**. صور الوجوه بيانات شخصية. الـ commits القديمة كان فيها صور شخصين تانيين، اتشالوا من الملفات الحالية بس لسه موجودين في تاريخ git.
 
 ### النشر
 فيه `Dockerfile.vercel` لـ Vercel Container Functions. **لم يتم نشره ولا تجربته**، ومفيش ديمو لايف لحد دلوقتي. على Vercel الملفات مؤقتة فقاعدة البيانات بتتصفر.
