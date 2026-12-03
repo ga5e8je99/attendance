@@ -85,17 +85,31 @@ def init_db() -> None:
             """
         )
 
-        # Ensure at least one default admin exists (admin / admin123)
+        # Ensure at least one admin exists. No hard-coded password:
+        # use ATTENDANCE_ADMIN_USER / ATTENDANCE_ADMIN_PASSWORD if set,
+        # otherwise generate a random password and print it once to the console.
         cursor.execute("SELECT COUNT(*) AS cnt FROM admins")
         if cursor.fetchone()["cnt"] == 0:
-            pwd_hash, salt = _hash_password("admin123")
+            admin_user = os.environ.get("ATTENDANCE_ADMIN_USER", "admin").strip() or "admin"
+            admin_pass = os.environ.get("ATTENDANCE_ADMIN_PASSWORD", "")
+            generated = not admin_pass
+            if generated:
+                admin_pass = secrets.token_urlsafe(12)
+            pwd_hash, salt = _hash_password(admin_pass)
             cursor.execute(
                 """
                 INSERT INTO admins (username, password_hash, salt, created_at)
                 VALUES (?, ?, ?, ?)
                 """,
-                ("admin", pwd_hash, salt, datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
+                (admin_user, pwd_hash, salt, datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
             )
+            if generated:
+                print(
+                    f"[attendance] First run: admin user '{admin_user}' created with a random "
+                    f"password: {admin_pass}  (shown once; change it in the app, or set "
+                    "ATTENDANCE_ADMIN_PASSWORD before the first run)",
+                    flush=True,
+                )
         conn.commit()
 
     import_from_csv()
