@@ -1,0 +1,20 @@
+# Virtual environments
+venv/
+.venv/
+env/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local runtime DB & downloaded large ONNX models (auto-downloaded on startup/build)
+attendance.db
+attendance.db-journal
+models/
+
+# Vercel & IDE
+.vercel/
+.DS_Store
+.idea/
+.vscode/
