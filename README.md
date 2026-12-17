@@ -1,3 +1,5 @@
+![Project cover](assets/cover.png)
+
 # Face Recognition Attendance System | نظام الحضور بالتعرف على الوجه
 
 [English](#english) | [العربية](#العربية)
